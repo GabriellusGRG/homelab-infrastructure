@@ -12,6 +12,8 @@ The telemetry count represents seven metric families verified on each host. The 
 
 ## Explore the Control Center
 
+[**Open the interactive demo**](https://gabriellusgrg.github.io/homelab-infrastructure/demo/)
+
 The interactive demo shows how operators distinguish a running container from a successful application check, and a retained sample from a fresh measurement. Try **Degraded service**, then switch from **Stale telemetry** to **Recovery**. Use **Services** to inspect the evidence behind a status and **Containers** to search, filter, sort or group the inventory. The demo uses only synthetic data.
 
 [![Control Center Overview showing health states and two synthetic hosts](docs/screenshots/overview.png)](docs/screenshots/README.md)
