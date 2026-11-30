@@ -20,6 +20,7 @@ docs/limitations.md
 docs/networking.md
 docs/observability.md
 docs/operations.md
+docs/project-evolution.md
 docs/screenshots/README.md
 docs/screenshots/containers.png
 docs/screenshots/degraded.png

@@ -1,6 +1,7 @@
 # Homelab Infrastructure
 
 A two-host Linux infrastructure portfolio covering system operations, Docker Compose, networking, secure monitoring, automation and incident recovery. One host provides DNS, TLS ingress and monitoring. The other runs application workloads and collects local telemetry. The [architecture](docs/architecture.md) shows the two roles, how services interact and where failures can occur.
+The [project evolution](docs/project-evolution.md) traces the design choices, reliability work and remaining limitations.
 
 **November 2026 operational validation**
 
