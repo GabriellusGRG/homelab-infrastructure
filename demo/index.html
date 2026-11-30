@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Homelab Control Center</title>
+  <link href="./style.css" rel="stylesheet">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><strong>Control Center</strong><small>Homelab infrastructure</small></div></div>
+    <nav aria-label="Control Center">
+      <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#services" data-view="services"><span aria-hidden="true">◈</span> Services</a>
+      <a href="#containers" data-view="containers"><span aria-hidden="true">▤</span> Containers</a>
+    </nav>
+    <div class="sidebar-note"><span class="signal" aria-hidden="true"></span> Synthetic demo <small>Local fixtures · Two hosts</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar">
+      <span class="location">Infrastructure <span aria-hidden="true">/</span> <strong id="breadcrumb">Overview</strong></span>
+      <label for="scenario" class="scenario"><span>Scenario</span><select id="scenario" disabled></select></label>
+    </header>
+    <div class="page">
+      <header class="page-header"><div><h1 id="page-title">Overview</h1><p id="page-description"></p></div><div id="sample-time"></div></header>
+      <div id="load-status" role="status">Loading synthetic fixtures…</div>
+      <div id="screen" hidden>
+        <section id="overview" aria-labelledby="page-title"></section>
+        <section id="services" aria-labelledby="page-title" hidden>
+          <div class="toolbar">
+            <label class="search">Search services <input id="service-search" type="search" placeholder="Name or function"></label>
+            <label>Host <select id="service-host"></select></label>
+            <label>Status <select id="service-status">
+              <option value="">All states</option><option value="verified">Verified</option><option value="degraded">Degraded</option>
+              <option value="unavailable">Unavailable</option><option value="stale">Stale</option><option value="missing">Missing</option><option value="expired">Expired</option>
+            </select></label>
+          </div>
+          <div class="section-heading compact"><h2>Service catalog</h2><span id="service-count" aria-live="polite"></span></div>
+          <div id="service-grid" class="service-grid"></div>
+        </section>
+        <section id="containers" aria-labelledby="page-title" hidden>
+          <div class="toolbar">
+            <label class="search">Search containers <input id="container-search" type="search" placeholder="Name or image"></label>
+            <label>Host <select id="container-host"></select></label>
+            <label>State <select id="container-state"><option value="">All states</option><option value="running">Running</option><option value="exited">Exited</option></select></label>
+            <label>Order <select id="container-sort"><option value="name">Name A–Z</option><option value="cpu">CPU highest</option><option value="memory">Memory highest</option><option value="health">Healthcheck</option></select></label>
+            <label class="checkbox"><input id="container-group" type="checkbox"> Group by host</label>
+          </div>
+          <div class="section-heading compact"><h2>Container inventory</h2><span id="container-count" aria-live="polite"></span></div>
+          <div id="tables"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-top"><span id="detail-context"></span><form method="dialog"><button class="close" aria-label="Close details" autofocus>×</button></form></div>
+    <h2 id="detail-title"></h2>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>

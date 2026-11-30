@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the synthetic portfolio sample
+
+[Timer]
+OnStartupSec=10s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

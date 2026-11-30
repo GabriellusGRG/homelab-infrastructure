@@ -1,0 +1,6 @@
+$ORIGIN lab.test.
+$TTL 60
+@ IN SOA ns.lab.test. hostmaster.lab.test. (1 60 30 300 60)
+@ IN NS ns.lab.test.
+ns IN A 192.0.2.53
+gateway IN A 192.0.2.45

@@ -1,0 +1,355 @@
+{
+  "clock": "2026-06-15T14:30:00Z",
+  "hosts": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "role": "Access and telemetry",
+      "cpu": 28,
+      "memory": 46,
+      "storage": 35,
+      "cpuHistory": [
+        19,
+        23,
+        17,
+        30,
+        24,
+        34,
+        28
+      ],
+      "memoryHistory": [
+        43,
+        45,
+        44,
+        46,
+        48,
+        45,
+        46
+      ]
+    },
+    {
+      "id": "boreal",
+      "name": "Boreal",
+      "role": "Application workloads",
+      "cpu": 42,
+      "memory": 62,
+      "storage": 57,
+      "cpuHistory": [
+        18,
+        25,
+        34,
+        28,
+        48,
+        36,
+        42
+      ],
+      "memoryHistory": [
+        57,
+        59,
+        58,
+        63,
+        61,
+        63,
+        62
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "resolver",
+      "name": "Name resolver",
+      "host": "atlas",
+      "category": "Network",
+      "probe": "DNS query",
+      "note": "Expected answer and NXDOMAIN verified.",
+      "metric": "Response time",
+      "unit": "ms",
+      "value": 5,
+      "api": "not required",
+      "http": "not applicable",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "gateway",
+      "name": "HTTP gateway",
+      "host": "atlas",
+      "category": "Access",
+      "probe": "Application route",
+      "note": "The expected response was returned over TLS.",
+      "metric": "Response time",
+      "unit": "ms",
+      "value": 17,
+      "api": "not required",
+      "http": "passed",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "telemetry",
+      "name": "Sample collector",
+      "host": "atlas",
+      "category": "Monitoring",
+      "probe": "Sample validation",
+      "note": "The schema, timestamp and projected fields were accepted.",
+      "metric": "Invalid samples",
+      "unit": "",
+      "value": 0,
+      "api": "available",
+      "http": "not applicable",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "worker",
+      "name": "Job worker",
+      "host": "boreal",
+      "category": "Applications",
+      "probe": "Queue threshold",
+      "note": "The queue depth is within the threshold.",
+      "metric": "Queued jobs",
+      "unit": "",
+      "value": 0,
+      "api": "available",
+      "http": "passed",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "library",
+      "name": "Object catalog",
+      "host": "boreal",
+      "category": "Applications",
+      "probe": "Catalog read",
+      "note": "The catalog API returned a complete response.",
+      "metric": "Indexed objects",
+      "unit": "",
+      "value": 128,
+      "api": "available",
+      "http": "passed",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "storage",
+      "name": "Object service",
+      "host": "boreal",
+      "category": "Storage",
+      "probe": "Readiness check",
+      "note": "The read-only probe returned the expected service identity.",
+      "metric": "Response time",
+      "unit": "ms",
+      "value": 24,
+      "api": "not required",
+      "http": "passed",
+      "function": "passed",
+      "sample": "fresh"
+    }
+  ],
+  "containers": [
+    {
+      "id": "dns-engine",
+      "name": "dns-engine",
+      "host": "atlas",
+      "image": "demo/dns:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.4,
+      "memory": 24,
+      "service": "resolver"
+    },
+    {
+      "id": "edge-gateway",
+      "name": "edge-gateway",
+      "host": "atlas",
+      "image": "demo/gateway:1.1",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 4.8,
+      "memory": 48,
+      "service": "gateway"
+    },
+    {
+      "id": "sample-agent",
+      "name": "sample-agent",
+      "host": "atlas",
+      "image": "demo/sample-agent:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 2,
+      "memory": 31,
+      "service": "telemetry"
+    },
+    {
+      "id": "ops-shell",
+      "name": "ops-shell",
+      "host": "atlas",
+      "image": "demo/ops:1.0",
+      "state": "exited",
+      "health": "none",
+      "cpu": null,
+      "memory": null,
+      "service": null
+    },
+    {
+      "id": "catalog",
+      "name": "catalog",
+      "host": "boreal",
+      "image": "demo/catalog:1.2",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 9.3,
+      "memory": 144,
+      "service": "library"
+    },
+    {
+      "id": "job-worker",
+      "name": "job-worker",
+      "host": "boreal",
+      "image": "demo/worker:1.3",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 26,
+      "memory": 216,
+      "service": "worker"
+    },
+    {
+      "id": "object-store",
+      "name": "object-store",
+      "host": "boreal",
+      "image": "demo/store:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 12,
+      "memory": 286,
+      "service": "storage"
+    },
+    {
+      "id": "task-runner",
+      "name": "task-runner",
+      "host": "boreal",
+      "image": "demo/task:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 0,
+      "memory": 28,
+      "service": null
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "normal",
+      "label": "Normal operation",
+      "summary": "The latest samples and functional checks are within their expected ranges.",
+      "age": 4
+    },
+    {
+      "id": "degraded",
+      "label": "Degraded service",
+      "summary": "The worker is running, but its functional probe shows a backlog.",
+      "age": 7,
+      "services": {
+        "worker": {
+          "function": "failed",
+          "value": 14,
+          "note": "The queue accepts requests but remains above the alert threshold."
+        }
+      },
+      "containers": {
+        "job-worker": {
+          "health": "unhealthy",
+          "cpu": 79
+        }
+      }
+    },
+    {
+      "id": "stale",
+      "label": "Stale telemetry",
+      "summary": "Boreal\u2019s last valid sample is retained after a transport timeout.",
+      "age": 9,
+      "hosts": {
+        "boreal": {
+          "sample": "stale",
+          "age": 104
+        }
+      },
+      "services": {
+        "worker": {
+          "sample": "stale",
+          "age": 104,
+          "note": "Transport timed out. The last measured queue depth is retained."
+        },
+        "library": {
+          "sample": "expired",
+          "age": 146,
+          "note": "The previous sample exceeded the retention window."
+        }
+      }
+    },
+    {
+      "id": "missing",
+      "label": "Missing data",
+      "summary": "A status response is available, but an optional API could not be read.",
+      "age": 12,
+      "hosts": {
+        "boreal": {
+          "sample": "missing",
+          "age": null,
+          "cpu": null,
+          "memory": null,
+          "storage": null,
+          "cpuHistory": [],
+          "memoryHistory": []
+        }
+      },
+      "services": {
+        "library": {
+          "sample": "missing",
+          "age": null,
+          "api": "unavailable",
+          "function": "not checked",
+          "value": null,
+          "note": "The HTTP probe passed. The metrics API returned no usable data."
+        }
+      },
+      "containers": {
+        "object-store": {
+          "cpu": null,
+          "memory": null
+        }
+      }
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery",
+      "summary": "A fresh sample replaced the retained one and the worker queue drained.",
+      "age": 3,
+      "recovered": true,
+      "hosts": {
+        "boreal": {
+          "cpu": 31,
+          "cpuHistory": [
+            33,
+            44,
+            52,
+            49,
+            43,
+            37,
+            31
+          ]
+        }
+      },
+      "services": {
+        "worker": {
+          "value": 0,
+          "note": "The live check ran again and the measured queue depth is zero."
+        }
+      },
+      "containers": {
+        "job-worker": {
+          "cpu": 21
+        }
+      }
+    }
+  ]
+}

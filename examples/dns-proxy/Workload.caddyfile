@@ -1,0 +1,10 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	respond /ready "ready" 200
+	respond / "synthetic workload" 200
+	respond "not found" 404
+}

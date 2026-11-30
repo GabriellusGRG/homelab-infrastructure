@@ -1,0 +1,4 @@
+lab.test:1053 {
+    errors
+    file /lab/lab.test.zone
+}

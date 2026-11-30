@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect a synthetic portfolio sample
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/portfolio-sampler/sampler.py %t/portfolio-sampler/sample.json --host atlas --queue 0
+RuntimeDirectory=portfolio-sampler
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=5s
