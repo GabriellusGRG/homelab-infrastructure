@@ -3,19 +3,21 @@
 A two-host Linux infrastructure portfolio covering system operations, Docker Compose, networking, secure monitoring, automation and incident recovery. One host provides DNS, TLS ingress and monitoring. The other runs application workloads and collects local telemetry. The [architecture](docs/architecture.md) shows the two roles, how services interact and where failures can occur.
 The [project evolution](docs/project-evolution.md) traces the design choices, reliability work and remaining limitations.
 
-**November 2026 operational validation**
+## v1.5 — Infrastructure Management & Security Consolidation
 
-| Linux hosts | Monitored containers | Successful Docker healthchecks | Authenticated API integrations | Successful host telemetry checks |
+The December 2026 maintenance window added multi-host Docker and Ubuntu administration, consolidated telemetry, reviewed images and vulnerabilities, and verified both hosts after controlled restarts. The [service inventory](docs/inventory.md) records component responsibilities and update policy. The [security notes](docs/security.md) describe the administration boundary, private PKI and remaining exposure.
+
+| Linux hosts | Running containers | Healthy | Without healthcheck | Unhealthy |
 | ---: | ---: | ---: | ---: | ---: |
-| 2 | 39 | 28 | 12 | 14 |
+| 2 | 36 | 25 | 11 | 0 |
 
-The telemetry count represents seven metric families verified on each host. The 28 healthchecks passed among the 39 monitored containers in that rollout. These figures describe the November 2026 test window.
+Counts represent the maintenance closeout. Seven host metric families were verified per host. [Remaining checks](docs/limitations.md) include certificate renewal, storage recovery, VPN reachability and converter remediation.
 
 ## Explore the Control Center
 
 [**Open the interactive demo**](https://gabriellusgrg.github.io/homelab-infrastructure/demo/)
 
-The interactive demo shows how operators distinguish a running container from a successful application check, and a retained sample from a fresh measurement. Try **Degraded service**, then switch from **Stale telemetry** to **Recovery**. Use **Services** to inspect the evidence behind a status and **Containers** to search, filter, sort or group the inventory. The demo uses only synthetic data.
+The interactive demo shows how operators distinguish a running container from a successful application check, and a retained sample from a fresh measurement. Try **Degraded service**, then switch from **Stale telemetry** to **Recovery**. Use **Services** to inspect the evidence behind a status and **Containers** to search, filter, sort or group the inventory. The demo uses synthetic data. Scenarios show observation timestamps, collection failures, TLS warnings and recovered host and container metrics.
 
 [![Control Center Overview showing health states and two synthetic hosts](docs/screenshots/overview.png)](docs/screenshots/README.md)
 

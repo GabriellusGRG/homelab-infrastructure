@@ -25,7 +25,11 @@
         48,
         45,
         46
-      ]
+      ],
+      "swapUsed": 0.25,
+      "swapTotal": 4,
+      "cache": 272,
+      "load": "0.28 / 0.32 / 0.41"
     },
     {
       "id": "boreal",
@@ -51,7 +55,11 @@
         61,
         63,
         62
-      ]
+      ],
+      "swapUsed": 0,
+      "swapTotal": 4,
+      "cache": 516,
+      "load": "0.71 / 0.59 / 0.48"
     }
   ],
   "services": [
@@ -83,7 +91,11 @@
       "api": "not required",
       "http": "passed",
       "function": "passed",
-      "sample": "fresh"
+      "sample": "fresh",
+      "tls": {
+        "startsAt": "2026-04-15T00:00:00Z",
+        "expiresAt": "2026-07-30T00:00:00Z"
+      }
     },
     {
       "id": "telemetry",
@@ -143,6 +155,40 @@
       "api": "not required",
       "http": "passed",
       "function": "passed",
+      "sample": "fresh",
+      "tls": {
+        "startsAt": "2026-06-15T08:00:00Z",
+        "expiresAt": "2026-06-15T20:00:00Z"
+      }
+    },
+    {
+      "id": "atlas-console",
+      "name": "Access host console",
+      "host": "atlas",
+      "category": "Administration",
+      "probe": "Authorized browser login",
+      "note": "Illustrative result for an authorized local client. This demo does not connect to a console.",
+      "metric": "Login check",
+      "unit": "",
+      "value": "Passed",
+      "api": "not required",
+      "http": "passed",
+      "function": "passed",
+      "sample": "fresh"
+    },
+    {
+      "id": "boreal-console",
+      "name": "Workload host console",
+      "host": "boreal",
+      "category": "Administration",
+      "probe": "Authorized browser login",
+      "note": "Illustrative result for an authorized local client. This demo does not connect to a console.",
+      "metric": "Login check",
+      "unit": "",
+      "value": "Passed",
+      "api": "not required",
+      "http": "passed",
+      "function": "passed",
       "sample": "fresh"
     }
   ],
@@ -156,7 +202,9 @@
       "health": "healthy",
       "cpu": 1.4,
       "memory": 24,
-      "service": "resolver"
+      "service": "resolver",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "edge-gateway",
@@ -167,7 +215,9 @@
       "health": "healthy",
       "cpu": 4.8,
       "memory": 48,
-      "service": "gateway"
+      "service": "gateway",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "sample-agent",
@@ -178,18 +228,22 @@
       "health": "healthy",
       "cpu": 2,
       "memory": 31,
-      "service": "telemetry"
+      "service": "telemetry",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "ops-shell",
       "name": "ops-shell",
       "host": "atlas",
       "image": "demo/ops:1.0",
-      "state": "exited",
+      "state": "running",
       "health": "none",
-      "cpu": null,
-      "memory": null,
-      "service": null
+      "cpu": 0.1,
+      "memory": 12,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "catalog",
@@ -200,7 +254,9 @@
       "health": "healthy",
       "cpu": 9.3,
       "memory": 144,
-      "service": "library"
+      "service": "library",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "job-worker",
@@ -211,7 +267,9 @@
       "health": "healthy",
       "cpu": 26,
       "memory": 216,
-      "service": "worker"
+      "service": "worker",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "object-store",
@@ -222,7 +280,9 @@
       "health": "healthy",
       "cpu": 12,
       "memory": 286,
-      "service": "storage"
+      "service": "storage",
+      "uptime": "4 h 12 min",
+      "restarts": 0
     },
     {
       "id": "task-runner",
@@ -233,7 +293,373 @@
       "health": "none",
       "cpu": 0,
       "memory": 28,
-      "service": null
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "audit-index",
+      "name": "audit-index",
+      "host": "atlas",
+      "image": "demo/audit-index:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.14,
+      "memory": 32,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "backup-job",
+      "name": "backup-job",
+      "host": "atlas",
+      "image": "demo/backup-job:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.28,
+      "memory": 35,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "cache-api",
+      "name": "cache-api",
+      "host": "atlas",
+      "image": "demo/cache-api:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.42,
+      "memory": 38,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "certificate-index",
+      "name": "certificate-index",
+      "host": "atlas",
+      "image": "demo/certificate-index:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.56,
+      "memory": 41,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "doc-api",
+      "name": "doc-api",
+      "host": "atlas",
+      "image": "demo/doc-api:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.7,
+      "memory": 44,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "doc-db",
+      "name": "doc-db",
+      "host": "atlas",
+      "image": "demo/doc-db:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.84,
+      "memory": 47,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "doc-parser",
+      "name": "doc-parser",
+      "host": "atlas",
+      "image": "demo/doc-parser:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.98,
+      "memory": 50,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "event-queue",
+      "name": "event-queue",
+      "host": "atlas",
+      "image": "demo/event-queue:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.12,
+      "memory": 53,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "history-store",
+      "name": "history-store",
+      "host": "atlas",
+      "image": "demo/history-store:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.26,
+      "memory": 56,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "image-catalog",
+      "name": "image-catalog",
+      "host": "atlas",
+      "image": "demo/image-catalog:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.4,
+      "memory": 59,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "metrics-hub",
+      "name": "metrics-hub",
+      "host": "atlas",
+      "image": "demo/metrics-hub:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.54,
+      "memory": 62,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "policy-agent",
+      "name": "policy-agent",
+      "host": "atlas",
+      "image": "demo/policy-agent:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.68,
+      "memory": 65,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "request-router",
+      "name": "request-router",
+      "host": "atlas",
+      "image": "demo/request-router:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.82,
+      "memory": 68,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "status-api",
+      "name": "status-api",
+      "host": "atlas",
+      "image": "demo/status-api:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.96,
+      "memory": 71,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "archive-ingest",
+      "name": "archive-ingest",
+      "host": "boreal",
+      "image": "demo/archive-ingest:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.14,
+      "memory": 32,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "codec-worker",
+      "name": "codec-worker",
+      "host": "boreal",
+      "image": "demo/codec-worker:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.28,
+      "memory": 35,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "content-api",
+      "name": "content-api",
+      "host": "boreal",
+      "image": "demo/content-api:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.42,
+      "memory": 38,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "feed-index",
+      "name": "feed-index",
+      "host": "boreal",
+      "image": "demo/feed-index:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.56,
+      "memory": 41,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "file-catalog",
+      "name": "file-catalog",
+      "host": "boreal",
+      "image": "demo/file-catalog:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.7,
+      "memory": 44,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "job-scheduler",
+      "name": "job-scheduler",
+      "host": "boreal",
+      "image": "demo/job-scheduler:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.84,
+      "memory": 47,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "library-scan",
+      "name": "library-scan",
+      "host": "boreal",
+      "image": "demo/library-scan:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 0.98,
+      "memory": 50,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "media-index",
+      "name": "media-index",
+      "host": "boreal",
+      "image": "demo/media-index:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.12,
+      "memory": 53,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "media-preview",
+      "name": "media-preview",
+      "host": "boreal",
+      "image": "demo/media-preview:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.26,
+      "memory": 56,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "model-fetch",
+      "name": "model-fetch",
+      "host": "boreal",
+      "image": "demo/model-fetch:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.4,
+      "memory": 59,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "port-worker",
+      "name": "port-worker",
+      "host": "boreal",
+      "image": "demo/port-worker:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.54,
+      "memory": 62,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "query-worker",
+      "name": "query-worker",
+      "host": "boreal",
+      "image": "demo/query-worker:1.0",
+      "state": "running",
+      "health": "healthy",
+      "cpu": 1.68,
+      "memory": 65,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
+    },
+    {
+      "id": "route-agent",
+      "name": "route-agent",
+      "host": "boreal",
+      "image": "demo/route-agent:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.82,
+      "memory": 68,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 0
+    },
+    {
+      "id": "storage-check",
+      "name": "storage-check",
+      "host": "boreal",
+      "image": "demo/storage-check:1.0",
+      "state": "running",
+      "health": "none",
+      "cpu": 1.96,
+      "memory": 71,
+      "service": null,
+      "uptime": "4 h 12 min",
+      "restarts": 1
     }
   ],
   "scenarios": [
@@ -246,26 +672,44 @@
     {
       "id": "degraded",
       "label": "Degraded service",
-      "summary": "The worker is running, but its functional probe shows a backlog.",
+      "summary": "The worker has a backlog and two monitored certificates are approaching expiry.",
       "age": 7,
       "services": {
         "worker": {
           "function": "failed",
           "value": 14,
           "note": "The queue accepts requests but remains above the alert threshold."
+        },
+        "gateway": {
+          "tls": {
+            "startsAt": "2026-04-15T00:00:00Z",
+            "expiresAt": "2026-07-05T00:00:00Z"
+          }
+        },
+        "storage": {
+          "tls": {
+            "startsAt": "2026-06-15T03:00:00Z",
+            "expiresAt": "2026-06-15T15:00:00Z"
+          }
         }
       },
       "containers": {
         "job-worker": {
           "health": "unhealthy",
           "cpu": 79
+        },
+        "ops-shell": {
+          "state": "exited",
+          "uptime": null,
+          "cpu": null,
+          "memory": null
         }
       }
     },
     {
       "id": "stale",
       "label": "Stale telemetry",
-      "summary": "Boreal\u2019s last valid sample is retained after a transport timeout.",
+      "summary": "The workload snapshot has aged out of the current view. An earlier observation time remains available for diagnosis.",
       "age": 9,
       "hosts": {
         "boreal": {
@@ -277,7 +721,7 @@
         "worker": {
           "sample": "stale",
           "age": 104,
-          "note": "Transport timed out. The last measured queue depth is retained."
+          "note": "Transport timed out. The earlier reading is stale and is withheld."
         },
         "library": {
           "sample": "expired",
@@ -289,7 +733,7 @@
     {
       "id": "missing",
       "label": "Missing data",
-      "summary": "A status response is available, but an optional API could not be read.",
+      "summary": "One metrics API returned no usable data and a separate collection attempt failed.",
       "age": 12,
       "hosts": {
         "boreal": {
@@ -310,6 +754,13 @@
           "function": "not checked",
           "value": null,
           "note": "The HTTP probe passed. The metrics API returned no usable data."
+        },
+        "telemetry": {
+          "sample": "error",
+          "age": null,
+          "function": "not checked",
+          "value": null,
+          "note": "The collector returned an error. Its previous value is withheld."
         }
       },
       "containers": {

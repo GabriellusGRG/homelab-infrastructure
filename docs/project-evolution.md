@@ -71,3 +71,18 @@ The project demonstrates that service integration is only one part of operating 
 The remaining limits are material: full recovery after blackout and missing storage, periodic backups with tested restores, wake-and-recovery validation, DNS behavior when its central host is unavailable, remaining protected dashboard integrations, and complete end-to-end testing of selected application workflows. Router/VLAN redesign, UPS deployment, general single sign-on and automatic media deletion were proposals, not completed deliverables in the historical sources.
 
 These records describe a personal lab, not a production service. The architecture favors understandable Compose stacks, selective monitoring and controlled change over high availability. Its value lies in the documented trade-offs, recovery attempts and verification discipline, as well as in the services themselves.
+
+## v1.5 — Infrastructure Management & Security Consolidation
+
+The December 2026 maintenance window consolidated administration, update governance and observability across the two Linux hosts. Dockhand and Hawser provide multi-host Docker administration. Cockpit provides host administration through the private proxies. The authorized LAN client logged in over HTTPS. Tests rejected other LAN and overlay sources, including forged forwarding headers. The PKI audit documented an expired legacy intermediate, the verified replacement chain and first-renewal follow-up.
+
+Glances was retired after its consumers migrated to Beszel, the Control Center and host-local sampling. The dashboard now distinguishes observation time from polling time and surfaces unavailable or stale evidence, TLS warnings, swap, load, cache, uptime and restart counts.
+
+| Before the window | After the window |
+| --- | --- |
+| 39 running containers, 28 healthy, 11 without healthchecks | 36 running containers, 18 per host, 25 healthy, 11 without healthchecks and zero unhealthy |
+| Separate sources for host telemetry and incomplete update classifications | Consolidated observability and reviewed update classes with active and pending exclusions |
+| Planned or tunnel-only administrative paths | LAN-only HTTPS paths verified for the authorized client, with SSH recovery retained |
+| Maintenance candidates awaiting compatibility checks | Host packages updated and both hosts restarted under control. Image review and rollback isolated the incompatible converter change. |
+
+Grype, Trivy and CISA KEV informed the vulnerability review. The converter risk remains recorded alongside TLS renewal, storage, hardware, VPN and update-policy follow-ups. [Service inventory](inventory.md) · [Limits and roadmap](limitations.md)

@@ -77,16 +77,20 @@ try {
   await screen('overview');
   assert.equal(await page.locator('.hosts article').count(), 2);
   assert.equal(await page.getByRole('img', {name: /history/}).count(), 2);
-  assert.match(await page.locator('.tiles').innerText(), /6 \/ 6/);
+  assert.match(await page.locator('.tiles').innerText(), /8 \/ 8/);
+  assert.match(await page.locator('.tiles').innerText(), /36 \/ 36/);
+  assert.match(await page.locator('.tiles').innerText(), /25/);
+  assert.match(await page.locator('.hosts').innerText(), /Swap[\s\S]*Load average[\s\S]*Memory cache/);
+  assert.equal(await page.locator('#sample-time').innerText(), 'Latest observation · 14:29:56 UTC');
   await capture('overview');
 
   await page.getByRole('link', {name: 'Services'}).click();
   await page.getByRole('heading', {name: 'Services', exact: true}).waitFor();
-  assert.equal(await page.locator('.service-grid article').count(), 6);
+  assert.equal(await page.locator('.service-grid article').count(), 8);
   await capture('services');
   await page.locator('#service-search').fill('job');
   await page.locator('#service-host').selectOption('boreal');
-  assert.equal(await page.locator('#service-count').innerText(), '1 of 6 services');
+  assert.equal(await page.locator('#service-count').innerText(), '1 of 8 services');
   const workerDetails = page.getByRole('button', {name: 'Details: Job worker'});
   await workerDetails.focus();
   await page.keyboard.press('Enter');
@@ -105,7 +109,14 @@ try {
   await page.locator('#service-host').selectOption('');
 
   await screen('containers');
-  assert.equal(await page.locator('tbody tr').count(), 8);
+  assert.equal(await page.locator('tbody tr').count(), 36);
+  assert.equal(await page.locator('tbody').getByText('Healthy', {exact: true}).count(), 25);
+  assert.equal(await page.locator('tbody').getByText('No healthcheck', {exact: true}).count(), 11);
+  await page.getByRole('button', {name: 'Details: job-worker', exact: true}).click();
+  assert.equal(await value('Uptime'), '4 h 12 min');
+  assert.equal(await value('Restart count'), '0');
+  await page.keyboard.press('Escape');
+  await detail.waitFor({state: 'hidden'});
   await capture('containers');
   await page.locator('#container-sort').selectOption('cpu');
   assert.match(await page.locator('tbody tr').first().innerText(), /job-worker/);
@@ -113,6 +124,7 @@ try {
   assert.match(await page.locator('tbody tr').first().innerText(), /object-store/);
   await page.locator('#container-group').check();
   assert.deepEqual(await page.locator('caption').allTextContents(), ['Atlas', 'Boreal']);
+  await scenario('degraded');
   await page.locator('#container-state').selectOption('exited');
   assert.equal(await page.locator('tbody tr').count(), 1);
   await page.locator('#container-search').fill('not-found');
@@ -128,6 +140,13 @@ try {
   await scenario('degraded');
   assert.match(await page.locator('.issues').innerText(), /backlog|threshold/);
   await capture('degraded');
+  for (const [service, expected] of [['HTTP gateway', 'TLS expiry warning'], ['Object service', 'TLS expiry critical']]) {
+    const button = page.getByRole('button', {name: 'Inspect: ' + service, exact: true});
+    await button.click();
+    assert.equal(await value('TLS status'), expected);
+    await page.keyboard.press('Escape');
+    await detail.waitFor({state: 'hidden'});
+  }
   await page.getByRole('button', {name: 'Inspect: Job worker'}).click();
   assert.equal(await value('Runtime'), 'Running');
   assert.equal(await value('Docker healthcheck'), 'Unhealthy');
@@ -137,7 +156,8 @@ try {
   await scenario('stale');
   await page.getByRole('button', {name: 'Inspect: Job worker'}).click();
   assert.equal(await value('Sample status'), 'Stale sample');
-  assert.equal(await value('Queued jobs'), '0 · stale');
+  assert.equal(await value('Queued jobs'), 'Stale · value withheld');
+  assert.equal(await value('Observed at'), '14:28:16 UTC');
   assert.equal(await value('Functional evidence'), 'No current verification');
   await capture('diagnostics');
   await page.keyboard.press('Escape');
@@ -146,6 +166,11 @@ try {
   assert.equal(await value('Indexed objects'), 'Expired');
   await page.keyboard.press('Escape');
   await scenario('missing');
+  await page.getByRole('button', {name: 'Inspect: Sample collector'}).click();
+  assert.equal(await value('Sample status'), 'Collection error');
+  assert.equal(await value('Invalid samples'), 'Collection error');
+  await page.keyboard.press('Escape');
+  await detail.waitFor({state: 'hidden'});
   await page.getByRole('button', {name: 'Inspect: Object catalog'}).click();
   assert.equal(await value('Application API'), 'unavailable');
   assert.equal(await value('HTTP probe'), 'passed');

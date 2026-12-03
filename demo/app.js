@@ -17,6 +17,9 @@ const states = {
   stale: ['Stale sample', 'warn'],
   expired: ['Expired sample', 'bad'],
   missing: ['Missing data', 'warn'],
+  error: ['Collection error', 'bad'],
+  'tls-warning': ['TLS expiry warning', 'warn'],
+  'tls-critical': ['TLS expiry critical', 'bad'],
   recovered: ['Collection recovered', 'good'],
   running: ['Running', 'good'],
   exited: ['Exited', ''],
@@ -36,11 +39,28 @@ function pill(state) {
 }
 
 function serviceState(service) {
-  if (service.sample === 'stale' || service.sample === 'expired') return service.sample;
+  if (['stale', 'expired', 'error'].includes(service.sample)) return service.sample;
   if (service.api === 'unavailable') return 'unavailable';
   if (service.sample === 'missing') return 'missing';
   if (service.function === 'failed') return 'degraded';
   return 'verified';
+}
+
+function tlsState(service) {
+  if (!service.tls || service.sample !== 'fresh') return null;
+  const {startsAt, expiresAt} = service.tls;
+  const day = 86_400_000;
+  const lifetime = Date.parse(expiresAt) - Date.parse(startsAt);
+  const remaining = Date.parse(expiresAt) - Date.parse(fixtures.clock);
+  const warning = lifetime < 30 * day ? .2 * lifetime : 30 * day;
+  const critical = lifetime < 30 * day ? .05 * lifetime : 7 * day;
+  if (remaining <= critical) return 'tls-critical';
+  if (remaining <= warning) return 'tls-warning';
+  return null;
+}
+
+function sampleTime(age) {
+  return Number.isFinite(age) ? new Date(Date.parse(fixtures.clock) - age * 1000).toISOString().slice(11, 19) + ' UTC' : 'Unavailable';
 }
 
 function currentModel(scenario) {
@@ -49,7 +69,7 @@ function currentModel(scenario) {
     scenario,
     hosts: merge(fixtures.hosts, scenario.hosts).map(host => ({sample: 'fresh', age: scenario.age, ...host})),
     services: merge(fixtures.services, scenario.services).map(service => ({age: scenario.age, ...service})),
-    containers: merge(fixtures.containers, scenario.containers),
+    containers: merge(fixtures.containers, scenario.containers).map(container => ({age: scenario.age, ...container})),
   };
 }
 
@@ -83,11 +103,16 @@ function chart(host) {
 
 function hostCard(host) {
   const status = host.sample === 'fresh' && model.scenario.recovered && host.id === 'boreal' ? 'recovered' : host.sample;
+  const available = host.sample === 'fresh';
   return '<article class="card"><div class="card-top"><div><h3>' + escape(host.name) + '</h3><small>' +
     escape(host.role) + '</small></div>' + pill(status) + '</div>' +
-    '<div class="metrics">' + gridMetric('CPU', number(host.cpu, '%')) +
-    gridMetric('Memory', number(host.memory, '%')) + gridMetric('Storage', number(host.storage, '%')) + '</div>' +
-    chart(host) + (host.sample === 'stale' ? '<small>Last valid sample · ' + number(host.age, ' s old') + '</small>' : '') +
+    (available ? '<div class="metrics">' + gridMetric('CPU', number(host.cpu, '%')) +
+      gridMetric('Memory', number(host.memory, '%')) + gridMetric('Storage', number(host.storage, '%')) +
+      gridMetric('Swap', number(host.swapUsed) + ' / ' + number(host.swapTotal, ' GiB')) +
+      gridMetric('Load average', escape(host.load)) + gridMetric('Memory cache', number(host.cache, ' MiB')) +
+      '</div>' + chart(host) + '<small>Observed ' + sampleTime(host.age) + '</small>' :
+      '<p class="empty">Current readings unavailable.</p>' +
+        (Number.isFinite(host.age) ? '<small>Last valid sample · ' + sampleTime(host.age) + ' · ' + number(host.age, ' s old') + '</small>' : '')) +
     '</article>';
 }
 
@@ -96,7 +121,7 @@ function renderOverview() {
   const verified = services.filter(service => serviceState(service) === 'verified').length;
   const running = containers.filter(container => container.state === 'running').length;
   const healthy = containers.filter(container => container.health === 'healthy').length;
-  const issues = services.filter(service => serviceState(service) !== 'verified');
+  const issues = services.filter(service => serviceState(service) !== 'verified' || tlsState(service));
   const tile = (label, value, detailText) => '<div class="tile"><span>' + label + '</span><strong>' +
     value + '</strong><small>' + detailText + '</small></div>';
   byId('overview').innerHTML =
@@ -110,7 +135,7 @@ function renderOverview() {
     '<div class="card"><div class="card-top"><div><h3>' + escape(scenario.label) +
     '</h3><p class="empty">' + escape(scenario.summary) + '</p></div></div>' +
     (issues.length ? '<ul class="issues">' + issues.map(service => '<li><div><strong>' + escape(service.name) +
-      '</strong><p>' + escape(service.note) + '</p></div>' +
+      '</strong><p>' + (tlsState(service) ? escape(states[tlsState(service)][0]) : escape(service.note)) + '</p></div>' +
       detailButton('service', service.id, service.name, 'Inspect') + '</li>').join('') + '</ul>' : '') + '</div>';
 }
 
@@ -127,15 +152,17 @@ function renderServices() {
     escape(hostName(service.host) + ' · ' + service.category) + '</small></div>' + pill(serviceState(service)) +
     '</div><div class="metrics"><div class="metric"><span>' + escape(service.metric) + '</span><strong>' +
     serviceValue(service) + '</strong></div></div><p>' + escape(service.note) + '</p>' +
+    (tlsState(service) ? '<p>' + pill(tlsState(service)) + '</p>' : '') +
     detailButton('service', service.id, service.name) + '</article>').join('') ||
     '<p class="empty">No services match the selected filters.</p>';
 }
 
 function serviceValue(service) {
   if (service.sample === 'expired') return 'Expired';
+  if (service.sample === 'stale') return 'Stale · value withheld';
+  if (service.sample === 'error') return 'Collection error';
   if (service.value == null) return 'Unavailable';
-  const value = number(service.value, service.unit ? ' ' + escape(service.unit) : '');
-  return service.sample === 'stale' ? value + ' · stale' : value;
+  return number(service.value, service.unit ? ' ' + escape(service.unit) : '');
 }
 
 function renderContainers() {
@@ -190,9 +217,18 @@ function showDetails(button) {
     ['Application API', service.sample === 'fresh' || service.sample === 'missing' ? escape(service.api) : 'No current reading'],
     ['Sample status', pill(service.sample)],
     ['Sample age', number(service.age, ' s')],
+    ['Observed at', sampleTime(service.age)],
     [service.metric, serviceValue(service)],
   );
-  if (!isService) fields.push(['CPU', number(item.cpu, '%')], ['Memory', number(item.memory, ' MiB')]);
+  if (service?.tls && service.sample === 'fresh') fields.push(
+    ['Certificate expiry', escape(service.tls.expiresAt)],
+    ['TLS status', tlsState(service) ? pill(tlsState(service)) : 'Within expiry thresholds'],
+  );
+  if (!isService) fields.push(
+    ['CPU', number(item.cpu, '%')], ['Memory', number(item.memory, ' MiB')],
+    ['Uptime', number(item.uptime)], ['Restart count', number(item.restarts)],
+    ['Inventory observed at', sampleTime(item.age)],
+  );
   byId('detail-content').innerHTML = (service ? '<p>' + escape(service.note) + '</p>' : '') +
     '<dl>' + fields.map(([label, value]) => '<dt>' + escape(label) + '</dt><dd>' + value + '</dd>').join('') + '</dl>';
   detail.showModal();
@@ -206,6 +242,11 @@ function showView() {
   byId('page-title').textContent = title;
   byId('page-description').textContent = description;
   document.title = title + ' · Homelab Control Center';
+  if (model) {
+    const source = view === 'overview' ? model.hosts : model[view];
+    const ages = source.filter(item => !item.sample || item.sample === 'fresh').map(item => item.age).filter(Number.isFinite);
+    byId('sample-time').textContent = ages.length ? 'Latest observation · ' + sampleTime(Math.min(...ages)) : 'Observation unavailable';
+  }
   for (const key of Object.keys(names)) {
     byId(key).hidden = key !== view;
     document.querySelector('[data-view="' + key + '"]').setAttribute('aria-current', key === view ? 'page' : 'false');
@@ -214,9 +255,6 @@ function showView() {
 
 function render() {
   model = currentModel(fixtures.scenarios.find(scenario => scenario.id === byId('scenario').value) ?? fixtures.scenarios[0]);
-  const time = new Date(fixtures.clock);
-  const utcTime = time.toISOString().slice(11, 19);
-  byId('sample-time').textContent = 'Synthetic clock · ' + utcTime + ' UTC';
   renderOverview();
   renderServices();
   renderContainers();

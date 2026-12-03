@@ -16,6 +16,7 @@ docs/case-studies/control-center.md
 docs/case-studies/credential-management.md
 docs/case-studies/multi-host-monitoring.md
 docs/case-studies/port-sync.md
+docs/inventory.md
 docs/limitations.md
 docs/networking.md
 docs/observability.md

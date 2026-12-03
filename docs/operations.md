@@ -16,3 +16,13 @@
 ## Update the portfolio
 
 Maintain operational records in the private project. Draft a public change from a selected case or a new synthetic example, rebuild the fixture or screenshot only when needed, update the allowlist and rerun tests. Avoid copying an operational file and then trying to remove sensitive fields. Review the staged diff, rights, attribution and author metadata before seeking explicit release approval. Publish selectively to the public repository. Keep the private repository and its Git history independent.
+
+## December 2026 maintenance closeout
+
+1. Check candidate package versions and removals in a simulated upgrade. Preserve recovery access and the previous kernel. Apply a reviewed plan to one host at a time and verify it before moving to the other.
+2. Before a controlled restart, check the storage dependencies and preserve access for recovery. After boot, verify mounts, failed units, running kernel, Docker and Compose, overlay reachability, container inventory and application probes. Investigate warnings against the previous boot before assigning impact.
+3. For image changes, use the reviewed identifier and retain the prior image, configuration and compatible data backup. Validate the specific workflow before promoting a new major version. In this window an email-ingestion regression blocked a converter upgrade, while an independent parser upgrade passed.
+4. Verify a management exclusion on the deployed container before relying on it. Keep Docker lifecycle actions in the administrative tool. The Control Center is used for evidence and diagnosis.
+5. For TLS maintenance compare the served chain, issuer, expiration and trust on the intended client. Preserve the active trust path until a replacement is verified. Record the first renewal as a separate observation.
+
+The Debian-family package upgrades covered Docker Engine, Compose and the overlay client without changing the Ubuntu release. Both controlled restarts were verified. Boot warnings related to kernel handover and graphics were compared with earlier logs. A synthetic hardware encode passed. Application transcoding was left for a separate check.

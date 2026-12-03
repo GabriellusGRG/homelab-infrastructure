@@ -1,13 +1,16 @@
 # Observability
 
-| Signal | Supports | Distinct failure |
-| --- | --- | --- |
-| Runtime state | Docker reports running or exited | Running process unable to handle a request |
-| Healthcheck | A defined probe succeeded or failed in its own context | No healthcheck configured |
-| Functional probe | An expected DNS, route or service result was observed | Redirect or generic HTTP 200 with the wrong semantics |
-| Application API | Authenticated endpoint returned an expected measurement | Credentials missing, rejected or scoped to fewer fields |
-| Sample freshness | Measurement is current enough to display | Failed transport, expired sample or missing field |
+Glances was retired on both hosts after its consumers were identified and replaced. Beszel remains the source of historical resource readings. The Control Center combines host-local snapshots, restricted Docker queries, selected authenticated APIs and functional probes. A restricted SSH pull supplies a bounded snapshot from the workload host. This path can fail independently of application health.
 
-Keep a bounded last-known-good sample. On a failed read, label retained values as stale and avoid reporting them as a current success. On expiry, hide the value. Once a new sample passes validation, replace it and clear the stale state. Keep zero as a valid measurement.
+| Signal | Operator interpretation |
+| --- | --- |
+| Runtime | The container process is running or exited. |
+| Healthcheck | A configured Docker probe passed or failed. A container can lack a probe. |
+| Function | An expected DNS, HTTP or application result was observed from the appropriate origin. |
+| Freshness | The observation carries its source timestamp. Polling a dashboard does not refresh the original measurement. |
+| Collection state | Fresh, stale, expired, missing and collection error are distinct. A historical value cannot support a current successful check. |
+| TLS expiry | A validated certificate can still be near expiry. The UI displays advance warnings, with thresholds adapted for intentionally short-lived certificates. |
 
-The documented late-November 2026 rollout observed 28 healthy checks among 39 running containers, with the other 11 lacking a Docker healthcheck. These are a historical point-in-time observation. The demo uses its own small fixture dataset. See [Secure multi-host monitoring](case-studies/multi-host-monitoring.md) and [Control Center](case-studies/control-center.md).
+The December 2026 closeout verified seven host metric families per host and 36 running containers. The Control Center also exposes host swap, load and memory cache, plus container uptime and restart counts when supplied by Docker. CPU comparisons with Beszel showed small differences on the sampled workloads, with sampling-window equivalence still unproven.
+
+The [demo](../demo/index.html) reproduces these distinctions with invented timestamps, metrics and workloads. Its normal fixture uses the same inventory totals, while its adverse scenarios intentionally vary the synthetic state. [Control Center case study](case-studies/control-center.md) · [Multi-host sample transport](case-studies/multi-host-monitoring.md)
