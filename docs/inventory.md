@@ -1,5 +1,7 @@
 # Service inventory
 
+For product purposes and integration relationships, see the [applications and services catalog](applications.md). This page remains the deployment and update-classification reference.
+
 The December 2026 closeout recorded **36 running containers**, with **18 per host**, **25 healthy**, **11 without a configured healthcheck** and **zero unhealthy**. A Docker healthcheck reports its own probe result. Application login, collection freshness and reachability are assessed separately.
 
 | Service family | Responsibility | Deployment and verification |

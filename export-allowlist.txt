@@ -9,6 +9,7 @@ demo/app.js
 demo/fixtures/control-center.json
 demo/index.html
 demo/style.css
+docs/applications.md
 docs/architecture.md
 docs/attributions.md
 docs/automation.md

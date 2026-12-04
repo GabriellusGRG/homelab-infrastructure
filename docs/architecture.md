@@ -47,4 +47,4 @@ flowchart LR
 | Monitoring APIs | Read inventory and service evidence without lifecycle permissions | Container runtime, healthcheck and application reachability are separate signals. |
 | Collectors | Publish validated, bounded snapshots | Missing, stale, expired and failed collection have distinct operator meanings. |
 
-See the [service inventory](inventory.md), [security boundaries](security.md) and [observability notes](observability.md). The diagram shows roles and trust boundaries. It omits deployable coordinates.
+See the [applications and services catalog](applications.md), [service inventory](inventory.md), [security boundaries](security.md) and [observability notes](observability.md). The diagram shows roles and trust boundaries. It omits deployable coordinates.
